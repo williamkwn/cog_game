@@ -1,5 +1,5 @@
 import { Stage3D } from './stage3d.js?v=2';
-import { AudioEngine } from './audio.js';
+import { AudioEngine } from './audio.js?v=3';
 
 const LEVEL_CONFIG = {
     1: {
@@ -195,6 +195,8 @@ class CognitiveGameApp {
 
     _handlePointerDown(e) {
         if (!this.isPlaying) return;
+        // Ignore secondary palm / multi-finger contacts common on tablets
+        if (e.isPrimary === false) return;
         // Ignore taps on HUD controls
         if (e.target.closest('#stop-btn, #mute-btn, #hud')) return;
 
