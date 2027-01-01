@@ -1,0 +1,11 @@
+{
+  "name": "病房長者訓練系統",
+  "short_name": "病房訓練",
+  "description": "專為職業治療師帶領長者進行病房復康訓練而設之平板系統",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F5F0",
+  "theme_color": "#1D6FA5",
+  "lang": "zh-Hant-HK"
+}

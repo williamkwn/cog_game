@@ -1,106 +1,126 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="description" content="專為長者設計的 3D 認知刺激與反應力訓練活動，輕鬆點擊立體目標物，無壓力持續練習。">
-    <title>反應力訓練活動</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23ffc300'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%234b2810'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./styles.css">
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "./vendor/three.module.min.js"
-            }
-        }
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="病房訓練">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1D6FA5">
+  <title>病房長者訓練系統</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="theme-1">
-    <canvas id="stage-canvas" aria-label="3D 互動遊戲畫面"></canvas>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- 頂部常駐治療師工具列 -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" id="btn-home" class="btn btn-home is-hidden" aria-label="返回主選單">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
+          <span>主選單</span>
+        </button>
+        <button type="button" id="btn-back" class="btn btn-soft is-hidden" aria-label="返回上一層">
+          ← 返回
+        </button>
+        <div id="topbar-title" class="topbar-title">九龍醫院職業治療部</div>
+      </div>
 
-    <!-- Start Screen -->
-    <main id="start-screen">
-        <div class="start-top-bar">
-            <button id="mute-start-btn" class="mute-btn" type="button" aria-label="靜音">🔊 音效開</button>
+      <div class="topbar-right">
+        <button type="button" id="btn-autoread" class="btn btn-tool" title="開關自動廣東話讀題" aria-pressed="false">
+          <span class="tool-icon">🔇</span>
+          <span class="tool-text">自動讀題：關</span>
+        </button>
+        <div class="font-size-group" role="group" aria-label="調整字體大細">
+          <button type="button" id="btn-font-dec" class="btn btn-tool btn-font" title="縮小字體">A-</button>
+          <span id="font-size-label" class="font-size-badge">標準</span>
+          <button type="button" id="btn-font-inc" class="btn btn-tool btn-font" title="放大字體">A+</button>
+        </div>
+        <button type="button" id="btn-settings" class="btn btn-tool" title="系統與病房設定">
+          <span>⚙️ 設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main id="main-content" class="main-content" role="main"></main>
+  </div>
+
+  <!-- 設定彈窗（只儲存本機裝置偏好，絕不儲存病人資料） -->
+  <div id="settings-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">⚙️ 病房與播放設定</h2>
+        <button type="button" id="btn-close-settings" class="btn btn-icon-close" aria-label="關閉設定">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-notice">本系統不會收集或儲存任何病人個人資料；以下設定只保存在本平板瀏覽器偏好之中。</p>
+
+        <div class="form-group">
+          <label for="set-hospital-title">主頁醫院／部門標題</label>
+          <input type="text" id="set-hospital-title" class="text-input" placeholder="例如：九龍醫院職業治療部">
         </div>
 
-        <section class="start-card" aria-labelledby="app-title">
-            <header class="app-header">
-                <h1 id="app-title" class="app-title">反應力訓練活動</h1>
-                <p class="app-subtitle">揀一個主題，輕輕撳出目標物</p>
-            </header>
-
-            <fieldset class="level-list">
-                <legend>選擇難度</legend>
-
-                <label class="level-card" for="lvl1">
-                    <input type="radio" id="lvl1" name="level" value="1" checked>
-                    <span class="level-radio-dot" aria-hidden="true"></span>
-                    <span class="level-thumb-wrap thumb-garden">
-                        <img id="preview-lvl1" class="level-thumb" src="" alt="3D 向日葵">
-                    </span>
-                    <span class="level-info">
-                        <span class="level-name">等級一・花園漫步</span>
-                        <span class="level-desc">搵出向日葵・慢速綻放</span>
-                    </span>
-                </label>
-
-                <label class="level-card" for="lvl2">
-                    <input type="radio" id="lvl2" name="level" value="2">
-                    <span class="level-radio-dot" aria-hidden="true"></span>
-                    <span class="level-thumb-wrap thumb-ocean">
-                        <img id="preview-lvl2" class="level-thumb" src="" alt="寫實小丑魚">
-                    </span>
-                    <span class="level-info">
-                        <span class="level-name">等級二・中速漂流</span>
-                        <span class="level-desc">搵出小丑魚・海底悠游</span>
-                    </span>
-                </label>
-
-                <label class="level-card" for="lvl3">
-                    <input type="radio" id="lvl3" name="level" value="3">
-                    <span class="level-radio-dot" aria-hidden="true"></span>
-                    <span class="level-thumb-wrap thumb-space">
-                        <img id="preview-lvl3" class="level-thumb" src="" alt="3D 火箭">
-                    </span>
-                    <span class="level-info">
-                        <span class="level-name">等級三・快速飛行</span>
-                        <span class="level-desc">搵出火箭・星空穿梭</span>
-                    </span>
-                </label>
-            </fieldset>
-
-            <button id="start-btn" type="button">開始活動</button>
-        </section>
-    </main>
-
-    <!-- Active Game Screen -->
-    <div id="game-screen" class="hidden" role="application" aria-label="遊戲進行中">
-        <div id="hud">
-            <div id="score-board" aria-live="polite">
-                <div class="stat-item">
-                    <span class="stat-label">分數</span>
-                    <span id="score-val" class="stat-value">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">連擊</span>
-                    <span id="streak-val" class="stat-value streak-fire">0</span>
-                </div>
-            </div>
-
-            <div class="target-hint">
-                <span class="hint-verb">找出</span>
-                <img id="hint-img" class="hint-icon" src="" alt="目標物">
-                <span id="hint-name" class="hint-name">向日葵</span>
-            </div>
+        <div class="form-group">
+          <label for="set-ward-location">現實導向「地點」參考答案（病房／醫院名稱）</label>
+          <input type="text" id="set-ward-location" class="text-input" placeholder="例如：九龍醫院 5AB 病房">
         </div>
 
-        <button id="mute-btn" class="mute-btn" type="button" aria-label="靜音">🔊 音效開</button>
-        <div id="milestone-msg" role="status" aria-live="polite">做得好！</div>
-        <div id="feedback-layer" aria-hidden="true"></div>
-        <button id="stop-btn" type="button">停止</button>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="set-speech-rate">廣東話朗讀語速</label>
+            <select id="set-speech-rate" class="text-input">
+              <option value="0.72">極慢（適合聽力較弱長者）</option>
+              <option value="0.85">較慢（建議）</option>
+              <option value="0.95">標準</option>
+              <option value="1.1">稍快</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>互動音效（答對／再試提示音）</label>
+            <label class="toggle-row">
+              <input type="checkbox" id="set-sound-effects">
+              <span>開啟溫和提示音效</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="voice-info-box">
+          <div class="voice-info-line"><strong>目前語音引擎：</strong><span id="voice-status-text">偵測中...</span></div>
+          <button type="button" id="btn-test-voice" class="btn btn-soft">🔊 測試廣東話發音</button>
+        </div>
+
+        <div class="editor-link-box">
+          <div>
+            <strong>同事想新增懷緬相片、改題目或成語？</strong>
+            <div class="muted-small">可使用離線「內容設定助手」，免編程匯出新設定檔。</div>
+          </div>
+          <a href="editor.html" class="btn btn-soft">📝 打開內容設定助手</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-reset-settings" class="btn btn-ghost">恢復預設值</button>
+        <button type="button" id="btn-save-settings" class="btn btn-primary">儲存設定</button>
+      </div>
     </div>
+  </div>
 
-    <script type="module" src="./js/app.js?v=3"></script>
+  <!-- 圖片全螢幕放大檢視（懷緬治療／圖示放大） -->
+  <div id="lightbox-modal" class="lightbox-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="放大圖片檢視">
+    <button type="button" id="btn-close-lightbox" class="lightbox-close" aria-label="關閉放大圖片">✕ 關閉</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="放大預覽圖片">
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- 輕量提示氣泡 -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <!-- 依序載入純靜態腳本（100% 支援本機 file:// 開啟，無需後端） -->
+  <script src="data/content.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
