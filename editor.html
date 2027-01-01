@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>內容設定助手 — 病房長者訓練系統</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { user-select: text; -webkit-user-select: text; }
+    .editor-banner {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 18px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .editor-steps { margin: 4px 0 0; padding-left: 20px; color: #78350F; font-size: 0.98rem; }
+    .ed-card {
+      background: #FAF9F6;
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .ed-row-media {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .ed-thumb {
+      width: 150px;
+      height: 115px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: #FFFFFF;
+      object-fit: contain;
+      padding: 4px;
+    }
+    .ed-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .ed-textarea {
+      width: 100%;
+      min-height: 94px;
+      padding: 10px 12px;
+      font-size: 0.98rem;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .ed-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .btn-danger-soft {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #FECACA;
+      min-height: 40px;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+    }
+    @media (max-width: 720px) {
+      .ed-row-media, .ed-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="btn btn-home">🏠 返回訓練系統</a>
+        <div class="topbar-title">📝 內容設定助手（免編程更新工具）</div>
+      </div>
+      <div class="topbar-right">
+        <label class="btn btn-soft" style="cursor:pointer;">
+          📂 匯入舊 content.js
+          <input type="file" id="ed-import-file" accept=".js,.json" style="display:none;">
+        </label>
+        <button type="button" id="ed-export-btn" class="btn btn-success">💾 匯出最新 content.js</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="editor-banner">
+        <div>
+          <strong style="font-size:1.12rem;color:#92400E;">💡 同事更新三步曲（全程離線，無需寫程式）：</strong>
+          <ol class="editor-steps">
+            <li>如需加入新懷緬相片或命名圖片，先把檔案複製到 <code>media/images/reminiscence/</code> 或 <code>media/images/naming/</code> 資料夾。</li>
+            <li>在下方表單直接修改病房名稱、題目、引導問題或檔案路徑。</li>
+            <li>按右上角「<strong>💾 匯出最新 content.js</strong>」，把下載的 <code>content.js</code> 放進 <code>data/</code> 資料夾覆蓋原檔即可！</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tab-bar" id="ed-tabs" style="margin-bottom:20px;">
+          <button type="button" class="tab-btn is-active" data-edtab="settings">1. 基本與病房設定</button>
+          <button type="button" class="tab-btn" data-edtab="reminiscence">2. 懷緬治療相簿</button>
+          <button type="button" class="tab-btn" data-edtab="naming">3. 命名題庫</button>
+          <button type="button" class="tab-btn" data-edtab="language">4. 成語填充</button>
+        </div>
+
+        <div id="ed-workspace"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="data/content.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

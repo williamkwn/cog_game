@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="專為長者設計的 3D 認知刺激與反應力訓練活動，輕鬆點擊立體目標物，無壓力持續練習。">
+    <title>反應力訓練活動</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23ffc300'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%234b2810'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="theme-1">
+    <canvas id="stage-canvas" aria-label="3D 互動遊戲畫面"></canvas>
+
+    <!-- Start Screen -->
+    <main id="start-screen">
+        <div class="start-top-bar">
+            <button id="mute-start-btn" class="mute-btn" type="button" aria-label="靜音">🔊 音效開</button>
+        </div>
+
+        <section class="start-card" aria-labelledby="app-title">
+            <header class="app-header">
+                <h1 id="app-title" class="app-title">反應力訓練活動</h1>
+                <p class="app-subtitle">揀一個主題，輕輕撳出目標物</p>
+            </header>
+
+            <fieldset class="level-list">
+                <legend>選擇難度</legend>
+
+                <label class="level-card" for="lvl1">
+                    <input type="radio" id="lvl1" name="level" value="1" checked>
+                    <span class="level-radio-dot" aria-hidden="true"></span>
+                    <span class="level-thumb-wrap thumb-garden">
+                        <img id="preview-lvl1" class="level-thumb" src="" alt="3D 向日葵">
+                    </span>
+                    <span class="level-info">
+                        <span class="level-name">等級一・花園漫步</span>
+                        <span class="level-desc">搵出向日葵・慢速綻放</span>
+                    </span>
+                </label>
+
+                <label class="level-card" for="lvl2">
+                    <input type="radio" id="lvl2" name="level" value="2">
+                    <span class="level-radio-dot" aria-hidden="true"></span>
+                    <span class="level-thumb-wrap thumb-ocean">
+                        <img id="preview-lvl2" class="level-thumb" src="" alt="寫實小丑魚">
+                    </span>
+                    <span class="level-info">
+                        <span class="level-name">等級二・中速漂流</span>
+                        <span class="level-desc">搵出小丑魚・海底悠游</span>
+                    </span>
+                </label>
+
+                <label class="level-card" for="lvl3">
+                    <input type="radio" id="lvl3" name="level" value="3">
+                    <span class="level-radio-dot" aria-hidden="true"></span>
+                    <span class="level-thumb-wrap thumb-space">
+                        <img id="preview-lvl3" class="level-thumb" src="" alt="3D 火箭">
+                    </span>
+                    <span class="level-info">
+                        <span class="level-name">等級三・快速飛行</span>
+                        <span class="level-desc">搵出火箭・星空穿梭</span>
+                    </span>
+                </label>
+            </fieldset>
+
+            <button id="start-btn" type="button">開始活動</button>
+        </section>
+    </main>
+
+    <!-- Active Game Screen -->
+    <div id="game-screen" class="hidden" role="application" aria-label="遊戲進行中">
+        <div id="hud">
+            <div id="score-board" aria-live="polite">
+                <div class="stat-item">
+                    <span class="stat-label">分數</span>
+                    <span id="score-val" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">連擊</span>
+                    <span id="streak-val" class="stat-value streak-fire">0</span>
+                </div>
+            </div>
+
+            <div class="target-hint">
+                <span class="hint-verb">找出</span>
+                <img id="hint-img" class="hint-icon" src="" alt="目標物">
+                <span id="hint-name" class="hint-name">向日葵</span>
+            </div>
+        </div>
+
+        <button id="mute-btn" class="mute-btn" type="button" aria-label="靜音">🔊 音效開</button>
+        <div id="milestone-msg" role="status" aria-live="polite">做得好！</div>
+        <div id="feedback-layer" aria-hidden="true"></div>
+        <button id="stop-btn" type="button">停止</button>
+    </div>
+
+    <script src="./vendor/three.classic.min.js"></script>
+    <script src="./js/assets-data.js"></script>
+    <script src="./js/game.bundle.js"></script>
+</body>
+</html>
